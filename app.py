@@ -12,7 +12,7 @@ def get_db_connection():
         host="localhost",
         database="nikhil",
         user="postgres",
-        password="1993",
+        password="",
         port="5432"
     )
 
@@ -481,7 +481,7 @@ def admin_list():
         host="localhost",
         database="nikhil",
         user="postgres",
-        password="1993"
+        password=""
     )
 
     cur = conn.cursor()
@@ -504,7 +504,7 @@ def delete_admin(id):
         host="localhost",
         database="nikhil",
         user="postgres",
-        password="1993"
+        password=""
     )
 
     cur = conn.cursor()
@@ -526,7 +526,7 @@ def edit_admin(id):
         host="localhost",
         database="nikhil",
         user="postgres",
-        password="1993"
+        password=""
     )
 
     cur = conn.cursor()
