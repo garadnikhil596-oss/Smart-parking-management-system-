@@ -12,11 +12,7 @@ def get_db_connection():
         host="localhost",
         database="nikhil",
         user="postgres",
-<<<<<<< HEAD
         password="1993",
-=======
-        password="199310",
->>>>>>> d176ce0ba85f2f26516ac87a49a99e4689a84ad7
         port="5432"
     )
 
@@ -25,19 +21,11 @@ def get_db_connection():
 # ==============================
 @app.route('/')
 def home():
-<<<<<<< HEAD
     return render_template("index.html")
 
 
 # LOGIN
 @app.route('/index', methods=['POST'])
-=======
-    return render_template("login.html")
-
-
-# LOGIN
-@app.route('/login', methods=['POST'])
->>>>>>> d176ce0ba85f2f26516ac87a49a99e4689a84ad7
 def login():
 
     username = request.form['username']
@@ -246,60 +234,100 @@ def update_category(id):
 # VEHICLE ENTRY
 # ==============================
 
-from datetime import datetime
-import psycopg2.extras
 
-app.secret_key = "nikhil_secret_key"
-
-# ------------------- Vehicle Entry Route -------------------
-@app.route('/vehicle-entry', methods=['GET','POST'])
+@app.route('/vehicle-entry', methods=['GET', 'POST'])
 def vehicle_entry():
+
     if 'username' not in session:
         return redirect(url_for('home'))
 
     conn = get_db_connection()
     cur = conn.cursor(cursor_factory=psycopg2.extras.DictCursor)
 
-    # Active categories fetch
-    cur.execute("SELECT * FROM category WHERE status=1")
-    categories = cur.fetchall()
+    try:
+        # Active categories fetch
+        cur.execute("SELECT * FROM category WHERE status=1")
+        categories = cur.fetchall()
 
-    # Vehicles from session
-    vehicles = session.get('vehicles', [])
+        # Vehicles from database
+        cur.execute("""
+            SELECT * FROM add_vehicle
+            ORDER BY id DESC
+        """)
+        vehicles = cur.fetchall()
 
-    if request.method == 'POST':
-        vehicle_no = request.form.get('vehicle_no')
-        vehicle_type = request.form.get('vehicle_type')
-        parking_area_no = request.form.get('parking_area_no')
+        if request.method == 'POST':
 
-        # DB मधून charge fetch करा (column नाव बदलले आहे)
-        cur.execute("SELECT parking_charge FROM category WHERE parking_area_no=%s", (parking_area_no,))
-        result = cur.fetchone()
-        parking_charge = result['parking_charge'] if result else 0
+            vehicle_no = request.form.get('vehicle_no')
+            vehicle_type = request.form.get('vehicle_type')
+            parking_area_no = request.form.get('parking_area_no')
 
-        # Vehicle dictionary तयार करा
-        vehicle = {
-            "vehicle_no": vehicle_no,
-            "vehicle_type": vehicle_type,
-            "parking_area_no": parking_area_no,
-            "charge": parking_charge,
-            "arrival_time": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "status": "Parked"
-        }
+            # Fetch parking charge
+            cur.execute("""
+                SELECT parking_charge
+                FROM category
+                WHERE parking_area_no = %s AND status = 1
+            """, (parking_area_no,))
 
-        vehicles.append(vehicle)
-        session['vehicles'] = vehicles
+            result = cur.fetchone()
+
+            if not result:
+                flash("Invalid Parking Area!", "danger")
+                return redirect(url_for('vehicle_entry'))
+
+            parking_charge = result['parking_charge']
+
+            # Vehicle Dictionary
+            vehicle = {
+                "vehicle_no": vehicle_no,
+                "vehicle_type": vehicle_type,
+                "parking_area_no": parking_area_no,
+                "charge": parking_charge,
+                "arrival_time": datetime.now(),
+                "status": "Parked"
+            }
+
+            # INSERT INTO PostgreSQL
+            cur.execute("""
+                INSERT INTO add_vehicle
+                (vehicle_no, parking_area_no, vehicle_type,
+                 parking_charge, status, arrival_time)
+                VALUES (%s, %s, %s, %s, %s, %s)
+            """, (
+                vehicle["vehicle_no"],
+                vehicle["parking_area_no"],
+                vehicle["vehicle_type"],
+                vehicle["charge"],
+                vehicle["status"],
+                vehicle["arrival_time"]
+            ))
+
+            # Commit database
+            conn.commit()
+
+            flash("Vehicle Added Successfully!", "success")
+
+            return redirect(url_for('vehicle_entry'))
+
+        return render_template(
+            "vehicle_entry.html",
+            categories=categories,
+            vehicles=vehicles
+        )
+
+    except Exception as e:
+
+        conn.rollback()
+        print("Vehicle Entry Error:", e)
+
+        flash("Vehicle Entry Failed!", "danger")
 
         return redirect(url_for('vehicle_entry'))
 
-    cur.close()
-    conn.close()
+    finally:
+        cur.close()
+        conn.close()
 
-    return render_template(
-        "vehicle_entry.html",
-        categories=categories,
-        vehicles=vehicles
-    )
 
 
 # ------------------- View Receipt Route -------------------
@@ -381,7 +409,7 @@ def report():
 
 
 
-        # vehicle record 
+        # vehicle record
 
 
 @app.route('/records', methods=['GET','POST'])
@@ -453,11 +481,7 @@ def admin_list():
         host="localhost",
         database="nikhil",
         user="postgres",
-<<<<<<< HEAD
         password="1993"
-=======
-        password="199310"
->>>>>>> d176ce0ba85f2f26516ac87a49a99e4689a84ad7
     )
 
     cur = conn.cursor()
@@ -480,11 +504,7 @@ def delete_admin(id):
         host="localhost",
         database="nikhil",
         user="postgres",
-<<<<<<< HEAD
         password="1993"
-=======
-        password="199310"
->>>>>>> d176ce0ba85f2f26516ac87a49a99e4689a84ad7
     )
 
     cur = conn.cursor()
@@ -506,11 +526,7 @@ def edit_admin(id):
         host="localhost",
         database="nikhil",
         user="postgres",
-<<<<<<< HEAD
         password="1993"
-=======
-        password="199310"
->>>>>>> d176ce0ba85f2f26516ac87a49a99e4689a84ad7
     )
 
     cur = conn.cursor()
